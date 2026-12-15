@@ -1,0 +1,3 @@
+# Quem pode editar a lore pelo launcher com CONTA ORIGINAL (Microsoft).
+# Um nick do Minecraft por linha. O launcher confere o nick da conta.
+VenomBrt

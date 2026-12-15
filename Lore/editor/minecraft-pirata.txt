@@ -1,0 +1,5 @@
+# Quem pode editar a lore pelo launcher com CONTA PIRATA (offline).
+# Um nick do Minecraft por linha. O launcher confere o nick usado na entrada.
+#
+# Exemplo:
+# Sen_Fisher

@@ -13,7 +13,8 @@
  *   ForcePack/   .zip com pack.mcmeta dentro (pack de textura inválido não carrega)
  *   NoMods/      list.txt ou arquivos .jar proibidos
  *   NoTextures/  list.txt ou arquivos .zip proibidos
- *   Lore/        lore.json, capitulos.txt, editores.txt e os .txt de Lore/texto/
+ *   Lore/        lore.json, capitulos.txt, editores.txt, os .txt de Lore/texto/
+ *                e as listas de permissão de Lore/editor/
  *
  * Uso:
  *   node tools/make-manifest.mjs                      gera o manifest.json
@@ -208,7 +209,7 @@ async function walk(dir, out, rule = RULES[dir]) {
     }
     if (!entry.isFile()) continue
 
-    if (rule.only && !rule.only.includes(entry.name) && !isLoreText(root, path)) {
+    if (rule.only && !rule.only.includes(entry.name) && !isLoreAllowed(root, path)) {
       warn(`${path}: ignorado. A pasta ${root}/ só lê ${rule.only.join(', ')}.`)
       continue
     }
@@ -246,6 +247,15 @@ async function walk(dir, out, rule = RULES[dir]) {
 /** Um texto da lore não é um arquivo solto na raiz: fica em Lore/texto/. */
 function isLoreText(root, path) {
   return root === 'Lore' && isLoreTextPath(path.slice('Lore/'.length))
+}
+
+/** As listas de quem pode editar a lore ficam em Lore/editor/*.txt. */
+function isLoreEditor(root, path) {
+  return root === 'Lore' && /^Lore\/editor\/[A-Za-z0-9._-]+\.txt$/.test(path)
+}
+
+function isLoreAllowed(root, path) {
+  return isLoreText(root, path) || isLoreEditor(root, path)
 }
 
 function report() {

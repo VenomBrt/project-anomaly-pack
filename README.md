@@ -11,7 +11,7 @@ jogador. Toda mudança enviada para a branch `master` vira uma atualização.
 | `NoMods/` | Mods **proibidos**. Coloque o nome no `list.txt` ou largue o `.jar` na pasta. O jogador não entra no jogo com eles. |
 | `Mods/` | Mods que o launcher baixa e instala (`.jar`). Só estes mods ficam no jogo. |
 | `NoTextures/` | Texturas **proibidas**. Coloque o nome no `list.txt` ou largue o `.zip` na pasta. O launcher apaga o pack. |
-| `Lore/` | A história do jogo. O texto fica em `Lore/texto/`, o índice em `Lore/lore.json` e os capítulos liberados em `Lore/capitulos.txt`. |
+| `Lore/` | A história do jogo. O texto fica em `Lore/texto/`, o índice em `Lore/lore.json` e os capítulos liberados em `Lore/capitulos.txt`. Quem pode editar pelo launcher fica em `Lore/editor/`: `minecraft-original.txt` (conta original) e `minecraft-pirata.txt` (conta pirata). |
 
 Cada pasta tem um `LEIA-ME.md` simples com exemplos. Os arquivos `README.md` e
 `LEIA-ME.md` não vão para o jogador.
