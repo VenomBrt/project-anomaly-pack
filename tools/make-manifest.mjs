@@ -10,11 +10,9 @@
  * quebrado na máquina do jogador:
  *
  *   Mods/        .jar (o resto é erro: o launcher copia a pasta inteira)
- *   Config/      qualquer arquivo (vai para config/ do jogo, igual à árvore)
- *   Forcepack/   .zip com pack.mcmeta dentro (pack de textura inválido não carrega)
- *   NoMods/      list.txt
- *   NoTexture/   list.txt
- *   Server/      server.json (address, port, autoJoin)
+ *   ForcePack/   .zip com pack.mcmeta dentro (pack de textura inválido não carrega)
+ *   NoMods/      list.txt ou arquivos .jar proibidos
+ *   NoTextures/  list.txt ou arquivos .zip proibidos
  *   Lore/        lore.json, capitulos.txt, editores.txt e os .txt de Lore/texto/
  *
  * Uso:
@@ -46,11 +44,9 @@ const IGNORED = new Set(['README.md', 'LEIA-ME.md', '.gitkeep', '.DS_Store', 'Th
  */
 const RULES = {
   Mods: { ext: ['.jar'] },
-  Config: { ext: [] },
-  Forcepack: { ext: ['.zip'], needs: 'pack.mcmeta' },
-  NoMods: { only: ['list.txt'] },
-  NoTexture: { only: ['list.txt'] },
-  Server: { only: ['server.json'], json: true },
+  ForcePack: { ext: ['.zip'], needs: 'pack.mcmeta' },
+  NoMods: { ext: ['.jar', '.txt'] },
+  NoTextures: { ext: ['.zip', '.txt'] },
   Lore: { only: ['lore.json', 'capitulos.txt', 'editores.txt'] }
 }
 const DIRS = Object.keys(RULES)
@@ -67,37 +63,6 @@ const warn = (message) => warnings.push(message)
 function arg(name) {
   const index = process.argv.indexOf(name)
   return index === -1 ? null : (process.argv[index + 1] ?? '')
-}
-
-/** O valor do servidor, para avisar quando o endereço estiver vazio. */
-function checkServerJson(text, path) {
-  let parsed
-  try {
-    parsed = JSON.parse(text)
-  } catch (error) {
-    bad(`${path}: não é JSON válido (${error.message}).`)
-    return
-  }
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    bad(`${path}: o arquivo precisa ser um objeto com address, port e autoJoin.`)
-    return
-  }
-  const address = typeof parsed.address === 'string' ? parsed.address.trim() : ''
-  const port = parsed.port === undefined ? 25565 : Number(parsed.port)
-  if (address.length > 0 && (!Number.isFinite(port) || port < 1 || port > 65535)) {
-    bad(`${path}: a porta ${String(parsed.port)} não existe. Use de 1 a 65535, ou deixe sem "port".`)
-  }
-  if (address.length === 0) {
-    if (parsed.autoJoin === true) {
-      bad(`${path}: com "autoJoin": true é preciso um endereço. Preencha "address" ou desligue o autoJoin.`)
-      return
-    }
-    console.log(`servidor: sem endereço — o jogo abre sem entrar em servidor nenhum (é só preencher quando o servidor estiver de pé).`)
-    return
-  }
-  if (parsed.autoJoin === true) {
-    console.log(`servidor: o jogo vai abrir entrando em ${address}:${port}`)
-  }
 }
 
 /**
@@ -230,8 +195,7 @@ async function walk(dir, out, rule = RULES[dir]) {
     // Pasta que não existe é pasta vazia: o pacote só não tem nada dela.
     return
   }
-  // A regra vale para a árvore inteira: subpasta de `Config/` continua sendo
-  // config, e subpasta de `Mods/` continua aceitando só jar.
+  // A regra vale para a árvore inteira: subpasta de `Mods/` continua aceitando só jar.
   const root = rule.root ?? dir
 
   for (const entry of entries) {
@@ -264,16 +228,6 @@ async function walk(dir, out, rule = RULES[dir]) {
       checkLoreJson(buffer.toString('utf8'), path)
     } else if (path === 'Lore/editores.txt') {
       checkEditors(buffer.toString('utf8'), path)
-    } else if (rule.json) {
-      if (path === 'Server/server.json') checkServerJson(buffer.toString('utf8'), path)
-      else {
-        try {
-          JSON.parse(buffer.toString('utf8'))
-        } catch (error) {
-          bad(`${path}: não é JSON válido (${error.message}).`)
-          continue
-        }
-      }
     }
     if (rule.needs && !buffer.includes(rule.needs)) {
       bad(`${path}: não tem ${rule.needs} dentro. Isso não é um pack de textura do Minecraft.`)
@@ -322,7 +276,7 @@ async function main() {
   for (const dir of DIRS) await walk(dir, files)
   files.sort((a, b) => a.path.localeCompare(b.path))
 
-  console.log(`pacote: ${pack.pack ?? 'pacote'} ${version} · minecraft ${pack.minecraft ?? '—'} · forge ${pack.forge ?? '—'}`)
+  console.log(`pacote: ${pack.pack ?? 'pacote'} ${version} · minecraft ${pack.minecraft ?? '—'} · neoforge ${pack.neoforge ?? '—'}`)
   report()
 
   if (errors.length > 0) {
@@ -330,7 +284,7 @@ async function main() {
     process.exitCode = 1
     return
   }
-  if (files.length === 0) warn('o pacote está vazio: nenhum mod, config, textura ou lore para aplicar.')
+  if (files.length === 0) warn('o pacote está vazio: nenhum mod, textura ou lore para aplicar.')
 
   if (check) {
     console.log('\npacote conferido (nada foi escrito).')
@@ -341,7 +295,7 @@ async function main() {
     pack: pack.pack ?? 'pacote',
     version,
     minecraft: pack.minecraft ?? null,
-    forge: pack.forge ?? null,
+    neoforge: pack.neoforge ?? null,
     generatedAt: new Date().toISOString(),
     files
   }

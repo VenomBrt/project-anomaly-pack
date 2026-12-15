@@ -1,0 +1,6 @@
+# Texturas proibidas.
+#
+# Coloque aqui o nome do pack (com ou sem .zip), um por linha.
+# Ou largue o próprio arquivo .zip nesta pasta.
+#
+# O launcher apaga o pack e tira ele do jogo.

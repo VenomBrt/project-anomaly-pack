@@ -1,4 +1,7 @@
-# Mods proibidos neste pacote.
+# Mods proibidos.
 #
-Um por linha, com ou sem .jar. Quem estiver nesta lista nunca carrega —
-nem o que o próprio servidor mandar, nem o que já estivesse no disco.
+# Coloque aqui o nome do mod (com ou sem .jar), um por linha.
+# Ou largue o próprio arquivo .jar nesta pasta.
+#
+# Quem estiver nesta lista não entra no jogo: o launcher apaga o mod
+# antes de abrir o Minecraft.
