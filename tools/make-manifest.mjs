@@ -258,6 +258,51 @@ function isLoreAllowed(root, path) {
   return isLoreText(root, path) || isLoreEditor(root, path)
 }
 
+/**
+ * Mods acima de 100 MB não entram no Git: ficam como anexos da release e o
+ * Worker os entrega pelo mesmo caminho `/api/pack/raw/`. O `mods-grandes.json`
+ * guarda o caminho, o tamanho e a impressão digital deles para o manifest
+ * continuar listando todos os mods do pacote.
+ */
+async function addExtras(out) {
+  let raw
+  try {
+    raw = await readFile(join(ROOT, 'mods-grandes.json'), 'utf8')
+  } catch {
+    return
+  }
+  let list
+  try {
+    list = JSON.parse(raw)
+  } catch (error) {
+    bad(`mods-grandes.json: não é JSON válido (${error.message}).`)
+    return
+  }
+  if (!Array.isArray(list)) {
+    bad('mods-grandes.json: precisa ser uma lista.')
+    return
+  }
+  for (const [index, item] of list.entries()) {
+    const path = typeof item?.path === 'string' ? item.path.trim() : ''
+    const digest = typeof item?.sha1 === 'string' ? item.sha1.toLowerCase() : ''
+    const size = typeof item?.size === 'number' ? item.size : 0
+    if (!/^Mods\/[^/]+\.jar$/.test(path)) {
+      bad(`mods-grandes.json[${index}]: "path" precisa ser um .jar em Mods/.`)
+      continue
+    }
+    if (!/^[0-9a-f]{40}$/.test(digest)) {
+      bad(`mods-grandes.json[${index}]: "sha1" inválido.`)
+      continue
+    }
+    if (out.some((file) => file.path === path)) {
+      bad(`mods-grandes.json[${index}]: ${path} já está em Mods/.`)
+      continue
+    }
+    counts.set('Mods', (counts.get('Mods') ?? 0) + 1)
+    out.push({ path, sha1: digest, size })
+  }
+}
+
 function report() {
   const resumo = DIRS.filter((dir) => counts.get(dir)).map((dir) => `${dir}: ${counts.get(dir)}`)
   console.log(`  ${files.length} arquivo(s)${resumo.length > 0 ? ` — ${resumo.join(' · ')}` : ''}`)
@@ -284,6 +329,7 @@ async function main() {
   }
 
   for (const dir of DIRS) await walk(dir, files)
+  await addExtras(files)
   files.sort((a, b) => a.path.localeCompare(b.path))
 
   console.log(`pacote: ${pack.pack ?? 'pacote'} ${version} · minecraft ${pack.minecraft ?? '—'} · neoforge ${pack.neoforge ?? '—'}`)
