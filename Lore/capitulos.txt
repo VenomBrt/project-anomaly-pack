@@ -5,10 +5,10 @@
 # capítulo, troque o false por true e envie; a release automática cuida do
 # resto e todos os launchers recebem na próxima sincronização.
 
-introducao = true
-capitulo 1 = true
-capitulo 2 = true
-capitulo 3 = true
+introducao = false
+capitulo 1 = false
+capitulo 2 = false
+capitulo 3 = false
 capitulo 4 = false
 capitulo 5 = false
 capitulo 6 = false
